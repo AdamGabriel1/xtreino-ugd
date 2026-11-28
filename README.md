@@ -1,73 +1,54 @@
-# React + TypeScript + Vite
+# ⚔️ Xtreino UGD
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Site do **Xtreino do clã Underground**: gestão de xtreinos, campeonatos, clãs, jogadores, scrims e rankings, com painel administrativo e integração com Google Forms para inscrições.
 
-Currently, two official plugins are available:
+## 🧰 Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Frontend:** React + TypeScript + Vite, Tailwind CSS e componentes shadcn/ui (Radix UI)
+- **API:** Hono no servidor Node, com tRPC para as chamadas tipadas
+- **Banco:** SQLite via `better-sqlite3`, com schema e migrations do **Drizzle ORM**
+- **Auth:** JWT (`jsonwebtoken`) e hash de senha com `bcryptjs`
 
-## React Compiler
+## 📁 Estrutura
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+api/
+├── boot.ts              # entrada do servidor (Hono)
+├── router.ts            # agrega os routers do tRPC
+├── routers/             # auth, championships, clans, players, rankings,
+│                        # scrims, settings, xtreinos, xtreinoInscricoes,
+│                        # unified-stats, webhook-google-forms, ...
+├── lib/                 # auth, env, pontuação, vite (dev), http
+db/
+├── schema.ts            # tabelas do Drizzle
+├── seed.ts              # dados iniciais
+└── migrations/          # migrations geradas pelo drizzle-kit
+src/                     # frontend React
+contracts/               # tipos e erros compartilhados entre API e front
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Endpoints úteis:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- `POST /api/webhook/google-forms`: recebe inscrições vindas de um formulário do Google
+- `/api/trpc/*`: procedures tipadas do tRPC
+- Demais rotas `/api/*` retornam `404`
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## ▶️ Como rodar
+
+```bash
+npm install
+npm run db:push     # cria/atualiza o banco SQLite
+npm run seed        # (opcional) popula com dados iniciais
+npm run dev         # front em modo dev (Vite)
 ```
+
+Produção:
+
+```bash
+npm run build       # db:push + build do front + bundle da API em dist/
+npm start           # sobe a API em modo produção
+```
+
+Outros scripts: `npm test` (Vitest), `npm run check` (TypeScript), `npm run lint`, `npm run format`.
+
+Configure as variáveis de ambiente lendo `api/lib/env.ts` antes de subir a API.
