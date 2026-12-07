@@ -5,6 +5,7 @@ import { appRouter } from "./router.js";
 import { createContext } from "./context.js";
 import { env } from "./lib/env.js";
 import { getDb } from "./queries/connection.js";
+import { uploadRoute } from "./upload.js";
 import { runSeedIfNeeded, clearSeedRuns, resetAllSeedRuns } from "../db/seed-runner.js";
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -28,6 +29,7 @@ console.log("[BOOT] Starting server...");
 const app = new Hono();
 
 app.use(bodyLimit({ maxSize: 50 * 1024 * 1024 }));
+app.route("/", uploadRoute);
 app.get("/health", (c) => c.json({ status: "ok", time: Date.now() }));
 
   // ============================================================
