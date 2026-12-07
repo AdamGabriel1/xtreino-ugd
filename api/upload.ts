@@ -6,8 +6,8 @@ import { verifyToken } from "./lib/auth.js";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const MAX_BYTES = 5 * 1024 * 1024;
-// Uploads go to public/uploads so the static handler below can serve them back.
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
+// Em produção, aponte UPLOAD_DIR para o disco persistente (ex.: volume do Railway).
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(process.cwd(), "public", "uploads");
 
 export const uploadRoute = new Hono();
 
@@ -43,4 +43,7 @@ uploadRoute.post("/api/upload", async (c) => {
   }
 });
 
-uploadRoute.use("/uploads/*", serveStatic({ root: "./public" }));
+uploadRoute.use(
+  "/uploads/*",
+  serveStatic({ root: UPLOAD_DIR, rewriteRequestPath: (p) => p.replace(/^\/uploads/, "") })
+);
