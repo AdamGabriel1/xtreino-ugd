@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
+import { verifyToken } from "./lib/auth.js";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -11,6 +12,10 @@ const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
 export const uploadRoute = new Hono();
 
 uploadRoute.post("/api/upload", async (c) => {
+  const token = c.req.header("authorization")?.replace(/^Bearer /, "");
+  if (!token || !verifyToken(token)) {
+    return c.json({ error: "Unauthorized - Admin access required" }, 401);
+  }
   try {
     const body = await c.req.parseBody();
     const file = body.file;
